@@ -1,5 +1,5 @@
-#include "attacks.h"
 #include "perft.h"
+#include "attacks.h"
 #include <cstdlib>
 
 int main(int argc, char* argv[]) {

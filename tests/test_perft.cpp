@@ -1,6 +1,6 @@
+#include "attacks.h"
 #include "perft.h"
 #include "position.h"
-#include "attacks.h"
 #include "test.h"
 
 void test_perft() {
