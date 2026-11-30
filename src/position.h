@@ -69,6 +69,20 @@ class Position {
 	void make_move(Move move);
 	void unmake_move(Move move);
 
+	inline Square king_square(Color c) const { return Square(__builtin_ctzll(pieces(c, KING))); }
+
+	// Check if the current side to move is in check
+	inline bool in_check() {
+		const Color them = Color(side_to_move_ ^ 1);
+		return is_square_attacked(king_square(side_to_move()), them);
+	}
+
+	// Check if the current side to move's king is left in check after a move
+	inline bool king_left_in_check() {
+		const Color mover = Color(side_to_move_ ^ 1);
+		return is_square_attacked(king_square(mover), side_to_move_);
+	}
+
   private:
 	Bitboard pieces_[6] = {};
 	Bitboard colors_[2] = {};
