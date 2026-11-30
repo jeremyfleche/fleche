@@ -1,10 +1,19 @@
 
 #pragma once
 
+#include "move.h"
 #include "types.h"
+#include <array>
 #include <cassert>
 #include <cstring>
 #include <string>
+
+struct StateInfo {
+	uint8_t castling;
+	Square ep_square;
+	uint8_t halfmove;
+	uint8_t captured = EMPTY;
+};
 
 class Position {
   public:
@@ -57,6 +66,8 @@ class Position {
 	}
 
 	void move_piece(Color color, PieceType type, int from, int to) { move_piece(make_piece(color, type), from, to); }
+	void make_move(Move move);
+	void unmake_move(Move move);
 
   private:
 	Bitboard pieces_[6] = {};
@@ -69,11 +80,8 @@ class Position {
 	uint8_t halfmove_ = 0;         // 50 moves rule
 	uint16_t fullmove_ = 1;        // move number
 	uint64_t hash_ = 0;            // zobrist hash
-};
 
-struct StateInfo {
-	uint8_t castling;
-	Square ep_square;
-	uint8_t halfmove;
-	uint8_t captured = EMPTY;
+	static constexpr int MAX_PLY = 1024;
+	std::array<StateInfo, MAX_PLY> history_;
+	int ply_ = 0;
 };
