@@ -5,18 +5,6 @@
 #include <initializer_list>
 #include <string>
 
-// "e2e4", "e7e8q": readable form of a move for failure messages.
-static std::string move_name(Move m) {
-	std::string s;
-	s += char('a' + m.from() % 8);
-	s += char('1' + m.from() / 8);
-	s += char('a' + m.to() % 8);
-	s += char('1' + m.to() / 8);
-	if (m.is_promotion())
-		s += "nbrq"[m.promotion_type() - KNIGHT];
-	return s + " (flag " + std::to_string(m.flags()) + ")";
-}
-
 static bool contains(const MoveList& list, Move m) {
 	for (Move x : list)
 		if (x == m)

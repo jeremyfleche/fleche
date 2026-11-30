@@ -31,6 +31,7 @@ int main() {
 	run_suite("test_position", test_position);
 	run_suite("test_attacks", test_attacks);
 	run_suite("test_movegen", test_movegen);
+	run_suite("test_makemove", test_makemove);
 
 	std::printf("\n");
 	if (test_failures == 0) {
