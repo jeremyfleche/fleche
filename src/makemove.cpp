@@ -71,7 +71,7 @@ void Position::unmake_move(Move move) {
 
 	if (side_to_move_ == BLACK)
 		--fullmove_;
-	
+
 	const StateInfo& st = history_[--ply_];
 
 	const int piece = board_[to];
@@ -81,7 +81,7 @@ void Position::unmake_move(Move move) {
 		move_piece(make_piece(us, ROOK), Square(to - 1), Square(to + 1));
 	else if (move.flags() == QUEEN_CASTLE)
 		move_piece(make_piece(us, ROOK), Square(to + 1), Square(to - 2));
-	
+
 	if (move.is_promotion()) {
 		remove_piece(piece, to);
 		put_piece(make_piece(us, PAWN), from);
