@@ -3,6 +3,7 @@
 
 #include "move.h"
 #include "types.h"
+#include "zobrist.h"
 #include <array>
 #include <cassert>
 #include <cstring>
@@ -13,6 +14,7 @@ struct StateInfo {
 	Square ep_square;
 	uint8_t halfmove;
 	uint8_t captured = EMPTY;
+	uint64_t hash;
 };
 
 class Position {
@@ -37,12 +39,14 @@ class Position {
 	void display() const;
 	Bitboard attackers_to(Square square, Bitboard occ) const;
 	bool is_square_attacked(Square square, Color by) const;
+	uint64_t compute_hash() const;
 
 	void put_piece(int piece, int square) {
 		assert(board_[square] == EMPTY);
 		pieces_[piece_type(piece)] |= sq_bb(square);
 		colors_[piece_color(piece)] |= sq_bb(square);
 		board_[square] = piece;
+		hash_ ^= ZOBRIST.pieces[piece][square];
 	}
 
 	void put_piece(Color color, PieceType type, int square) { put_piece(make_piece(color, type), square); }
@@ -52,6 +56,7 @@ class Position {
 		pieces_[piece_type(piece)] ^= sq_bb(square);
 		colors_[piece_color(piece)] ^= sq_bb(square);
 		board_[square] = EMPTY;
+		hash_ ^= ZOBRIST.pieces[piece][square];
 	}
 
 	void remove_piece(Color color, PieceType type, int square) { remove_piece(make_piece(color, type), square); }
@@ -63,6 +68,8 @@ class Position {
 		colors_[piece_color(piece)] ^= fromto;
 		board_[from] = EMPTY;
 		board_[to] = piece;
+
+		hash_ ^= ZOBRIST.pieces[piece][from] ^ ZOBRIST.pieces[piece][to];
 	}
 
 	void move_piece(Color color, PieceType type, int from, int to) { move_piece(make_piece(color, type), from, to); }

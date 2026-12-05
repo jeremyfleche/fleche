@@ -28,10 +28,17 @@ void Position::make_move(Move move) {
 	st.ep_square = ep_square_;
 	st.halfmove = halfmove_;
 	st.captured = EMPTY;
+	st.hash = hash_;
 
 	const int piece = board_[from];
+
+	if (ep_square_ != NO_SQUARE)
+		hash_ ^= ZOBRIST.ep[ep_square_ % 8];
 	ep_square_ = NO_SQUARE;
+
 	side_to_move_ = Color(us ^ 1);
+	hash_ ^= ZOBRIST.side;
+
 	++halfmove_;
 	if (move.is_capture() || piece_type(piece) == PAWN)
 		halfmove_ = 0;
@@ -55,10 +62,15 @@ void Position::make_move(Move move) {
 		move_piece(make_piece(us, ROOK), Square(to + 1), Square(to - 1));
 	} else if (move.flags() == QUEEN_CASTLE) {
 		move_piece(make_piece(us, ROOK), Square(to - 2), Square(to + 1));
-	} else if (move.flags() == DOUBLE_PUSH && (pawn_attacks(us, behind) & pieces(Color(us ^ 1), PAWN)))
+	} else if (move.flags() == DOUBLE_PUSH && (pawn_attacks(us, behind) & pieces(Color(us ^ 1), PAWN))) {
 		ep_square_ = behind;
+		hash_ ^= ZOBRIST.ep[behind % 8];
+	}
 
+	hash_ ^= ZOBRIST.castling[castling_];
 	castling_ &= CASTLING_MASK[from] & CASTLING_MASK[to];
+	hash_ ^= ZOBRIST.castling[castling_];
+
 	assert(is_consistent());
 }
 
@@ -96,6 +108,7 @@ void Position::unmake_move(Move move) {
 	castling_ = st.castling;
 	ep_square_ = st.ep_square;
 	halfmove_ = st.halfmove;
+	hash_ = st.hash;
 
 	assert(is_consistent());
 }

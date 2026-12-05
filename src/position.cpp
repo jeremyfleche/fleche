@@ -1,5 +1,6 @@
 #include "position.h"
 #include "attacks.h"
+#include "zobrist.h"
 #include <charconv>
 #include <iostream>
 #include <sstream>
@@ -249,6 +250,7 @@ bool Position::set_fen(const std::string& fen, std::string* error) {
 	}
 
 	*this = new_position;
+	hash_ = compute_hash();
 	return true;
 }
 
@@ -374,6 +376,10 @@ bool Position::is_consistent() const {
 				return false;
 		}
 	}
+
+	if (hash_ != compute_hash())
+		return false;
+
 	return true;
 }
 
@@ -410,4 +416,21 @@ bool Position::is_square_attacked(Square sq, Color by) const {
 		return true;
 
 	return false;
+}
+
+uint64_t Position::compute_hash() const {
+
+	uint64_t hash = ZOBRIST.castling[castling_];
+
+	for (uint64_t square = 0; square < 64; ++square)
+		if (board_[square] != EMPTY)
+			hash ^= ZOBRIST.pieces[board_[square]][square];
+
+	if (ep_square_ != NO_SQUARE)
+		hash ^= ZOBRIST.ep[ep_square_ % 8];
+
+	if (side_to_move_ == BLACK)
+		hash ^= ZOBRIST.side;
+
+	return hash;
 }
