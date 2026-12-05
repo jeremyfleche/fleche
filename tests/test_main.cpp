@@ -33,6 +33,7 @@ int main() {
 	run_suite("test_movegen", test_movegen);
 	run_suite("test_makemove", test_makemove);
 	run_suite("test_perft", test_perft);
+	run_suite("test_zobrist", test_zobrist);
 
 	std::printf("\n");
 	if (test_failures == 0) {

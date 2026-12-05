@@ -19,7 +19,10 @@ struct StateInfo {
 
 class Position {
   public:
-	Position() { std::memset(board_, EMPTY, sizeof(board_)); }
+	Position() {
+		std::memset(board_, EMPTY, sizeof(board_));
+		hash_ = compute_hash();
+	}
 
 	Bitboard pieces(PieceType type) const { return pieces_[type]; }
 	Bitboard pieces(Color color, PieceType type) const { return pieces_[type] & colors_[color]; }

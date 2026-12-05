@@ -49,3 +49,4 @@ void test_attacks();
 void test_movegen();
 void test_makemove();
 void test_perft();
+void test_zobrist();
