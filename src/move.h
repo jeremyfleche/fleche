@@ -53,6 +53,17 @@ class Move {
 
 	constexpr bool operator==(const Move&) const = default;
 
+	std::string to_uci() {
+		std::string s;
+		s += char('a' + from() % 8);
+		s += char('1' + from() / 8);
+		s += char('a' + to() % 8);
+		s += char('1' + to() / 8);
+		if (is_promotion())
+			s += "nbrq"[promotion_type() - KNIGHT];
+		return s;
+	}
+
   private:
 	// (0-5) from, (6-11) to, (12-15) flags
 	uint16_t data_ = 0;
