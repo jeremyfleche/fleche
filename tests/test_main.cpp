@@ -34,6 +34,7 @@ int main() {
 	run_suite("test_makemove", test_makemove);
 	run_suite("test_perft", test_perft);
 	run_suite("test_zobrist", test_zobrist);
+	run_suite("test_uci", test_uci);
 
 	std::printf("\n");
 	if (test_failures == 0) {

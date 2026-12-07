@@ -41,3 +41,4 @@ void test_movegen();
 void test_makemove();
 void test_perft();
 void test_zobrist();
+void test_uci();
