@@ -13,47 +13,52 @@ static int random_index(int n) {
 	return dist(rng());
 }
 
-static int negamax(Position& pos, int depth, int ply) {
+static int alpha_beta(Position& pos, int depth, int ply, int alpha, int beta) {
 	int best = -INF;
+	
 	MoveList moves;
 	generate_legal_moves(pos, moves);
 	if (moves.size == 0)
 		return pos.in_check() ? -MATE + ply : 0;
+	
 	if (depth == 0)
 		return evaluate(pos);
+	
 	for (Move move : moves) {
 		pos.make_move(move);
-		int score = -negamax(pos, depth - 1, ply + 1);
-		if (score > best)
-			best = score;
+		int score = -alpha_beta(pos, depth-1, ply+1, -beta, -alpha);
 		pos.unmake_move(move);
+
+		if (score > best) {
+			best = score;
+			if (score > alpha)
+				alpha = score;
+			if (score >= beta)
+				break;
+		}
 	}
+
 	return best;
 }
 
 Move search(Position& pos, const SearchLimits& /*limits*/) {
 	MoveList moves;
+	int alpha = -INF;
 	generate_legal_moves(pos, moves);
 	if (moves.size == 0)
 		return Move();
 
-	int best_score = -INF;
-	MoveList best_moves;
+	Move best;
 	for (Move move : moves) {
 		pos.make_move(move);
-
-		int score = -negamax(pos, 3, 1);
-
-		if (score > best_score) {
-			best_score = score;
-			best_moves.clean();
-			best_moves.add(move);
-		} else if (score == best_score) {
-			best_moves.add(move);
-		}
-
+		int score = -alpha_beta(pos, 3, 1, -INF, -alpha);
 		pos.unmake_move(move);
+
+		if (score > alpha) {
+			alpha = score;
+			best = move;
+		}
 	}
 
-	return best_moves.moves[random_index(best_moves.size)];
+	return best;
 }
