@@ -42,3 +42,5 @@ void test_makemove();
 void test_perft();
 void test_zobrist();
 void test_uci();
+void test_eval();
+void test_search();

@@ -35,6 +35,8 @@ int main() {
 	run_suite("test_perft", test_perft);
 	run_suite("test_zobrist", test_zobrist);
 	run_suite("test_uci", test_uci);
+	run_suite("test_eval", test_eval);
+	run_suite("test_search", test_search);
 
 	std::printf("\n");
 	if (test_failures == 0) {
