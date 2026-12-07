@@ -14,7 +14,7 @@ int random_index(int n) {
 
 Move search(Position& pos, const SearchLimits& limits) {
 	MoveList moves;
-	generate_moves(pos, moves);
+	generate_legal_moves(pos, moves);
 	if (moves.size == 0)
 		return Move();
 	return moves.moves[random_index(moves.size)];

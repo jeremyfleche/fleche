@@ -177,3 +177,14 @@ void generate_moves(const Position& pos, MoveList& list) {
 	else
 		generate_all<BLACK>(pos, list);
 }
+
+void generate_legal_moves(Position& pos, MoveList& list) {
+	MoveList all;
+	generate_moves(pos, all);
+	for (Move& move : all) {
+		pos.make_move(move);
+		if (!pos.king_left_in_check())
+			list.add(move);
+		pos.unmake_move(move);
+	}
+}
