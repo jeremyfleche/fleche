@@ -12,7 +12,7 @@ static int random_index(int n) {
 	return dist(rng());
 }
 
-Move search(Position& pos, const SearchLimits& limits) {
+Move search(Position& pos, const SearchLimits& /*limits*/) {
 	MoveList moves;
 	generate_legal_moves(pos, moves);
 	if (moves.size == 0)

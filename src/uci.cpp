@@ -42,28 +42,20 @@ void handle_position(Position& pos, std::istringstream& iss) {
 void handle_go(Position& pos, std::istringstream& iss) {
 	SearchLimits sl;
 	std::string token;
-	long long wtime = -1, btime = -1, winc = 0, binc = 0;
-	int movestogo = 0, depth = 0;
 	while (iss >> token) {
-		if (token == "wtime") {
-			iss >> wtime;
-			sl.time[WHITE] = wtime;
-		} else if (token == "btime") {
-			iss >> btime;
-			sl.time[BLACK] = btime;
-		} else if (token == "winc") {
-			iss >> winc;
-			sl.inc[WHITE] = winc;
-		} else if (token == "binc") {
-			iss >> binc;
-			sl.inc[BLACK] = binc;
-		} else if (token == "movestogo") {
-			iss >> movestogo;
-			sl.movestogo = movestogo;
-		} else if (token == "depth") {
-			iss >> depth;
-			sl.depth = depth;
-		} else
+		if (token == "wtime") 
+			iss >> sl.time[WHITE];
+		else if (token == "btime")
+			iss >> sl.time[BLACK];
+		else if (token == "winc")
+			iss >> sl.inc[WHITE];
+		else if (token == "binc")
+			iss >> sl.inc[BLACK];
+		else if (token == "movestogo")
+			iss >> sl.movestogo;
+		else if (token == "depth")
+			iss >> sl.depth;
+		else
 			continue;
 	}
 
@@ -80,7 +72,7 @@ void uci_loop() {
 		std::istringstream iss(line);
 		iss >> command;
 		if (command == "uci")
-			std::cout << "id name Fleche 0.0" << "\n" << "id author Jérémy Flèche" << "nuciok" << "\n";
+			std::cout << "id name Fleche 0.0" << "\n" << "id author Jérémy Flèche" << "\n" << "uciok" << "\n";
 		else if (command == "isready")
 			std::cout << "readyok\n";
 		else if (command == "ucinewgame")
