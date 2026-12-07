@@ -43,7 +43,7 @@ void handle_go(Position& pos, std::istringstream& iss) {
 	SearchLimits sl;
 	std::string token;
 	while (iss >> token) {
-		if (token == "wtime") 
+		if (token == "wtime")
 			iss >> sl.time[WHITE];
 		else if (token == "btime")
 			iss >> sl.time[BLACK];

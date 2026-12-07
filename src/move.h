@@ -80,4 +80,5 @@ struct MoveList {
 
 	const Move* begin() const { return moves; }
 	const Move* end() const { return moves + size; }
+	void clean() { size = 0; }
 };

@@ -11,4 +11,7 @@ struct SearchLimits {
 	int depth = 0; // 0 = no limit
 };
 
+inline constexpr std::array<int, 6> PIECE_VALUE = {100, 320, 330, 500, 900, 0};
+
 Move search(Position& pos, const SearchLimits& limits);
+int evaluate(const Position& pos);
