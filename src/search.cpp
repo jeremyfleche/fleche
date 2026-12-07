@@ -13,18 +13,26 @@ static int random_index(int n) {
 }
 
 constexpr int INF = 32000;
+constexpr int MATE = 30000;
 
 Move search(Position& pos, const SearchLimits& /*limits*/) {
 	MoveList moves;
 	generate_legal_moves(pos, moves);
 	if (moves.size == 0)
 		return Move();
-	int best_score = INF;
+	int best_score = -INF;
 	MoveList best_moves;
-	int score;
-	for (Move& move : moves.moves) {
+	for (Move& move : moves) {
 		pos.make_move(move);
-		score = -evaluate(pos);
+
+		int score;
+		MoveList reply_moves;
+		generate_legal_moves(pos, reply_moves);
+		if (reply_moves.size == 0)
+			score = pos.in_check() ? MATE : 0;
+		else
+			score = -evaluate(pos);
+
 		if (score > best_score) {
 			best_score = score;
 			best_moves.clean();
@@ -32,9 +40,11 @@ Move search(Position& pos, const SearchLimits& /*limits*/) {
 		} else if (score == best_score) {
 			best_moves.add(move);
 		}
+
 		pos.unmake_move(move);
 	}
-	return best_moves.size > 0 ? best_moves.moves[random_index(best_moves.size)] : Move();
+
+	return best_moves.moves[random_index(best_moves.size)];
 }
 
 int evaluate(const Position& pos) {
