@@ -53,7 +53,7 @@ class Move {
 
 	constexpr bool operator==(const Move&) const = default;
 
-	std::string to_uci() {
+	std::string to_uci() const {
 		std::string s;
 		s += char('a' + from() % 8);
 		s += char('1' + from() / 8);
