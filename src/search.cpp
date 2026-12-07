@@ -2,12 +2,12 @@
 #include "movegen.h"
 #include <random>
 
-std::mt19937& rng() {
+static std::mt19937& rng() {
 	static std::mt19937 gen(std::random_device{}());
 	return gen;
 }
 
-int random_index(int n) {
+static int random_index(int n) {
 	std::uniform_int_distribution<int> dist(0, n - 1);
 	return dist(rng());
 }

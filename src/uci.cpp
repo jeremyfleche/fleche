@@ -1,6 +1,5 @@
 #include "uci.h"
 #include "movegen.h"
-#include "random"
 #include "search.h"
 #include <iostream>
 
@@ -34,6 +33,8 @@ void handle_position(Position& pos, std::istringstream& iss) {
 	if (token == "moves")
 		while (iss >> token) {
 			Move m = parse_move(pos, token);
+			if (m == Move())
+				break;
 			pos.make_move(m);
 		}
 }
@@ -44,41 +45,47 @@ void handle_go(Position& pos, std::istringstream& iss) {
 	long long wtime = -1, btime = -1, winc = 0, binc = 0;
 	int movestogo = 0, depth = 0;
 	while (iss >> token) {
-		if (token == "wtime")
+		if (token == "wtime") {
 			iss >> wtime;
-		else if (token == "btime")
+			sl.time[WHITE] = wtime;
+		} else if (token == "btime") {
 			iss >> btime;
-		else if (token == "winc")
+			sl.time[BLACK] = btime;
+		} else if (token == "winc") {
 			iss >> winc;
-		else if (token == "binc")
+			sl.inc[WHITE] = winc;
+		} else if (token == "binc") {
 			iss >> binc;
-		else if (token == "movestogo")
+			sl.inc[BLACK] = binc;
+		} else if (token == "movestogo") {
 			iss >> movestogo;
-		else if (token == "depth")
+			sl.movestogo = movestogo;
+		} else if (token == "depth") {
 			iss >> depth;
-		else
+			sl.depth = depth;
+		} else
 			continue;
 	}
 
 	Move best = search(pos, sl);
-	std::cout << "best " << ((best == Move()) ? "0000" : best.to_uci()) << "\n";
+	std::cout << "bestmove " << ((best == Move()) ? "0000" : best.to_uci()) << "\n";
 }
 
 void uci_loop() {
 	std::string line;
-	std::string command;
 	Position pos;
 	pos.set_fen(START_FEN);
 	while (std::getline(std::cin, line)) {
+		std::string command;
 		std::istringstream iss(line);
 		iss >> command;
 		if (command == "uci")
-			std::cout << "id name Fleche 0.0 / id author Jérémy Flèche / uciok\n";
+			std::cout << "id name Fleche 0.0" << "\n" << "id author Jérémy Flèche" << "nuciok" << "\n";
 		else if (command == "isready")
 			std::cout << "readyok\n";
 		else if (command == "ucinewgame")
 			pos.set_fen(START_FEN);
-		else if (command == "position\n")
+		else if (command == "position")
 			handle_position(pos, iss);
 		else if (command == "go")
 			handle_go(pos, iss);

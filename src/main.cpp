@@ -1,6 +1,4 @@
 #include "attacks.h"
-#include "perft.h"
-#include "position.h"
 #include "uci.h"
 
 int main() {
