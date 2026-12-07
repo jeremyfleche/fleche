@@ -15,7 +15,7 @@ Move parse_move(const Position& pos, const std::string& text) {
 	return Move();
 }
 
-void handle_position(Position& pos, std::istringstream iss) {
+void handle_position(Position& pos, std::istringstream& iss) {
 	std::string token;
 	iss >> token;
 	if (token == "startpos")
@@ -59,7 +59,32 @@ void handle_go(Position& pos, std::istringstream& iss) {
 		else
 			continue;
 	}
-	
+
 	Move best = search(pos, sl);
-	std::cout << "best" << (best == Move()) ? "0000" : best.to_uci();
+	std::cout << "best " << ((best == Move()) ? "0000" : best.to_uci()) << "\n";
+}
+
+void uci_loop() {
+	std::string line;
+	std::string command;
+	Position pos;
+	pos.set_fen(START_FEN);
+	while (std::getline(std::cin, line)) {
+		std::istringstream iss(line);
+		iss >> command;
+		if (command == "uci")
+			std::cout << "id name Fleche 0.0 / id author Jérémy Flèche / uciok\n";
+		else if (command == "isready")
+			std::cout << "readyok\n";
+		else if (command == "ucinewgame")
+			pos.set_fen(START_FEN);
+		else if (command == "position\n")
+			handle_position(pos, iss);
+		else if (command == "go")
+			handle_go(pos, iss);
+		else if (command == "quit")
+			return;
+		else
+			continue;
+	}
 }

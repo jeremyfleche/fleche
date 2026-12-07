@@ -12,5 +12,6 @@ struct SearchLimits {
 };
 
 Move parse_move(const Position& pos, const std::string& text);
-void handle_position(Position& pos, std::istringstream iss);
+void handle_position(Position& pos, std::istringstream& iss);
 void handle_go(Position& pos, std::istringstream& iss);
+void uci_loop();
