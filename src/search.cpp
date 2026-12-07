@@ -1,5 +1,6 @@
 #include "search.h"
 #include "movegen.h"
+#include "eval.h"
 #include <random>
 
 static std::mt19937& rng() {
@@ -12,26 +13,36 @@ static int random_index(int n) {
 	return dist(rng());
 }
 
-constexpr int INF = 32000;
-constexpr int MATE = 30000;
+static int negamax(Position& pos, int depth, int ply) {
+	int best = -INF;
+	MoveList moves;
+	generate_legal_moves(pos, moves);
+	if (moves.size == 0)
+		return pos.in_check() ? -MATE + ply : 0;
+	if (depth == 0)
+		return evaluate(pos);
+	for (Move move : moves) {
+		pos.make_move(move);
+		int score = -negamax(pos, depth - 1, ply + 1);
+		if (score > best)
+			best = score;
+		pos.unmake_move(move);
+	}
+	return best;
+}
 
 Move search(Position& pos, const SearchLimits& /*limits*/) {
 	MoveList moves;
 	generate_legal_moves(pos, moves);
 	if (moves.size == 0)
 		return Move();
+
 	int best_score = -INF;
 	MoveList best_moves;
-	for (Move& move : moves) {
+	for (Move move : moves) {
 		pos.make_move(move);
 
-		int score;
-		MoveList reply_moves;
-		generate_legal_moves(pos, reply_moves);
-		if (reply_moves.size == 0)
-			score = pos.in_check() ? MATE : 0;
-		else
-			score = -evaluate(pos);
+		int score = -negamax(pos, 3, 1);
 
 		if (score > best_score) {
 			best_score = score;
@@ -45,12 +56,4 @@ Move search(Position& pos, const SearchLimits& /*limits*/) {
 	}
 
 	return best_moves.moves[random_index(best_moves.size)];
-}
-
-int evaluate(const Position& pos) {
-	int score = 0;
-	for (int pt = PAWN; pt < KING; ++pt)
-		score += PIECE_VALUE[pt] * (__builtin_popcountl(pos.pieces(WHITE, static_cast<PieceType>(pt))) -
-		                            __builtin_popcountl(pos.pieces(BLACK, static_cast<PieceType>(pt))));
-	return pos.side_to_move() == WHITE ? score : -score;
 }
