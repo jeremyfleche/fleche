@@ -30,7 +30,3 @@ Flèche speaks the UCI protocol: add the `fleche` binary as an engine in any che
 make test     # run the unit tests
 make perft    # check move generation
 ```
-
-## License
-
-[GNU GPL v3](LICENSE)
