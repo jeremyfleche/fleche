@@ -1,6 +1,6 @@
 <div align="center">
 
-# ♞ Flèche
+<img src="assets/fleche-header.svg" height="72" alt="Flèche">
 
 **A UCI chess engine written from scratch in C++.**
 
