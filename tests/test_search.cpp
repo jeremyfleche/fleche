@@ -11,7 +11,9 @@ static constexpr int RUNS = 3;
 static Move search_fen(Position& pos, const char* fen) {
 	std::string error;
 	CHECK(pos.set_fen(fen, &error), std::string(fen) + " -> " + error);
-	return search(pos, SearchLimits{});
+	SearchLimits limits;
+	limits.silent = true;
+	return search(pos, limits);
 }
 
 // After `move`, is the side to move checkmated (or stalemated)?

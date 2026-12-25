@@ -161,7 +161,7 @@ template <Color Us> static void generate_castling_moves(const Position& pos, Mov
 		list.add(Move(from, OOO_to, QUEEN_CASTLE));
 }
 
-template <Color Us> void generate_all(const Position& pos, MoveList& list) {
+template <Color Us, GenType gt> void generate_all(const Position& pos, MoveList& list) {
 	generate_pawn_moves<Us>(pos, list);
 	generate_piece_moves<KNIGHT>(pos, list, Us);
 	generate_piece_moves<BISHOP>(pos, list, Us);
@@ -173,15 +173,15 @@ template <Color Us> void generate_all(const Position& pos, MoveList& list) {
 
 void generate_moves(const Position& pos, MoveList& list) {
 	if (pos.side_to_move() == WHITE)
-		generate_all<WHITE>(pos, list);
+		generate_all<WHITE, ALL>(pos, list);
 	else
-		generate_all<BLACK>(pos, list);
+		generate_all<BLACK, ALL>(pos, list);
 }
 
 void generate_legal_moves(Position& pos, MoveList& list) {
-	MoveList all;
-	generate_moves(pos, all);
-	for (Move& move : all) {
+	MoveList moves;
+	generate_moves(pos, moves);
+	for (Move& move : moves) {
 		pos.make_move(move);
 		if (!pos.king_left_in_check())
 			list.add(move);

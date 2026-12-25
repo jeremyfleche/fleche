@@ -8,7 +8,8 @@ struct SearchLimits {
 	int inc[2] = {0, 0};  // winc, binc
 	int movestogo = 0;
 	int movetime = 0;
-	int depth = 0; // 0 = no limit
+	int depth = 6;
+	bool silent = false;
 };
 
 Move search(Position& pos, const SearchLimits& limits);

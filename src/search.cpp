@@ -2,6 +2,9 @@
 #include "eval.h"
 #include "movegen.h"
 #include <algorithm>
+#include <iostream>
+
+static uint64_t nodes;
 
 static int score_move(const Position& pos, Move move) {
 	if (move.flags() == EN_PASSANT)
@@ -30,6 +33,8 @@ static void pick_move(MoveList& moves, int scores[], int i) {
 }
 
 static int alpha_beta(Position& pos, int depth, int ply, int alpha, int beta) {
+	++nodes;
+
 	int best = -INF;
 
 	MoveList moves;
@@ -63,7 +68,8 @@ static int alpha_beta(Position& pos, int depth, int ply, int alpha, int beta) {
 	return best;
 }
 
-Move search(Position& pos, const SearchLimits& /*limits*/) {
+Move search(Position& pos, const SearchLimits& limits) {
+	nodes = 0;
 	int alpha = -INF;
 
 	MoveList moves;
@@ -71,7 +77,7 @@ Move search(Position& pos, const SearchLimits& /*limits*/) {
 
 	if (moves.size == 0)
 		return Move();
-	
+
 	int scores[256];
 	score_moves(pos, moves, scores);
 
@@ -81,7 +87,7 @@ Move search(Position& pos, const SearchLimits& /*limits*/) {
 		Move move = moves.moves[i];
 
 		pos.make_move(move);
-		int score = -alpha_beta(pos, 6, 1, -INF, -alpha);
+		int score = -alpha_beta(pos, limits.depth - 1, 1, -INF, -alpha);
 		pos.unmake_move(move);
 
 		if (score > alpha) {
@@ -89,6 +95,9 @@ Move search(Position& pos, const SearchLimits& /*limits*/) {
 			best = move;
 		}
 	}
+
+	if (!limits.silent)
+		std::cout << "info depth " << limits.depth << " score cp " << alpha << " nodes " << nodes << std::endl;
 
 	return best;
 }
