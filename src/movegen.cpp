@@ -2,9 +2,11 @@
 #include "attacks.h"
 #include "types.h"
 
+enum GenType { CAPTURES, ALL };
+
 template <int D> constexpr Bitboard shift(Bitboard b) { return D > 0 ? b << D : b >> -D; }
 
-template <Color Us> static void generate_pawn_moves(const Position& pos, MoveList& list) {
+template <Color Us, GenType gt> static void generate_pawn_moves(const Position& pos, MoveList& list) {
 	constexpr Color Them = Color(Us ^ 1);
 	constexpr int Up = (Us == WHITE) ? 8 : -8;
 
@@ -34,22 +36,24 @@ template <Color Us> static void generate_pawn_moves(const Position& pos, MoveLis
 	const Bitboard can_promote_pawns = pawns & can_promote_rank;
 	const Bitboard other_pawns = pawns & ~can_promote_rank;
 
-	// Single pushes
-	Bitboard single_push = shift<Up>(other_pawns) & empty;
+	if constexpr (gt == ALL) {
+		// Single pushes
+		Bitboard single_push = shift<Up>(other_pawns) & empty;
 
-	// Double pushes (equivalent to single pushes on start rank already single pushed)
-	Bitboard double_push = shift<Up>(single_push & second_rank) & empty;
+		// Double pushes (equivalent to single pushes on start rank already single pushed)
+		Bitboard double_push = shift<Up>(single_push & second_rank) & empty;
 
-	while (single_push) {
-		const Square to = pop_lsb(single_push);
-		const Square from = static_cast<Square>(to - Up);
-		list.add(Move(from, to));
-	}
+		while (single_push) {
+			const Square to = pop_lsb(single_push);
+			const Square from = static_cast<Square>(to - Up);
+			list.add(Move(from, to));
+		}
 
-	while (double_push) {
-		const Square to = pop_lsb(double_push);
-		const Square from = static_cast<Square>(to - 2 * Up);
-		list.add(Move(from, to, DOUBLE_PUSH));
+		while (double_push) {
+			const Square to = pop_lsb(double_push);
+			const Square from = static_cast<Square>(to - 2 * Up);
+			list.add(Move(from, to, DOUBLE_PUSH));
+		}
 	}
 
 	// left captures (file A side)
@@ -74,9 +78,11 @@ template <Color Us> static void generate_pawn_moves(const Position& pos, MoveLis
 		const Square to = pop_lsb(push_promotions);
 		const Square from = static_cast<Square>(to - Up);
 		list.add(Move(from, to, QUEEN_PROMO));
-		list.add(Move(from, to, ROOK_PROMO));
-		list.add(Move(from, to, KNIGHT_PROMO));
-		list.add(Move(from, to, BISHOP_PROMO));
+		if constexpr (gt == ALL) {
+			list.add(Move(from, to, ROOK_PROMO));
+			list.add(Move(from, to, KNIGHT_PROMO));
+			list.add(Move(from, to, BISHOP_PROMO));
+		}
 	}
 
 	// promotions with left catpure (file A side)
@@ -85,9 +91,11 @@ template <Color Us> static void generate_pawn_moves(const Position& pos, MoveLis
 		const Square to = pop_lsb(left_capture_promotions);
 		const Square from = static_cast<Square>(to - UpLeft);
 		list.add(Move(from, to, QUEEN_PROMO_CAPTURE));
-		list.add(Move(from, to, ROOK_PROMO_CAPTURE));
-		list.add(Move(from, to, KNIGHT_PROMO_CAPTURE));
-		list.add(Move(from, to, BISHOP_PROMO_CAPTURE));
+		if constexpr (gt == ALL) {
+			list.add(Move(from, to, ROOK_PROMO_CAPTURE));
+			list.add(Move(from, to, KNIGHT_PROMO_CAPTURE));
+			list.add(Move(from, to, BISHOP_PROMO_CAPTURE));
+		}
 	}
 
 	// promotions with right capture (file H side)
@@ -96,9 +104,11 @@ template <Color Us> static void generate_pawn_moves(const Position& pos, MoveLis
 		const Square to = pop_lsb(right_capture_promotions);
 		const Square from = static_cast<Square>(to - UpRight);
 		list.add(Move(from, to, QUEEN_PROMO_CAPTURE));
-		list.add(Move(from, to, ROOK_PROMO_CAPTURE));
-		list.add(Move(from, to, KNIGHT_PROMO_CAPTURE));
-		list.add(Move(from, to, BISHOP_PROMO_CAPTURE));
+		if constexpr (gt == ALL) {
+			list.add(Move(from, to, ROOK_PROMO_CAPTURE));
+			list.add(Move(from, to, KNIGHT_PROMO_CAPTURE));
+			list.add(Move(from, to, BISHOP_PROMO_CAPTURE));
+		}
 	}
 
 	// en passant
@@ -110,7 +120,7 @@ template <Color Us> static void generate_pawn_moves(const Position& pos, MoveLis
 	}
 }
 
-template <PieceType Pt> static void generate_piece_moves(const Position& pos, MoveList& list, Color Us) {
+template <PieceType Pt, GenType gt> static void generate_piece_moves(const Position& pos, MoveList& list, Color Us) {
 	const Bitboard occ = pos.occupied();
 	const Bitboard empty = ~occ;
 	const Bitboard enemies = pos.colors(Color(Us ^ 1));
@@ -131,9 +141,11 @@ template <PieceType Pt> static void generate_piece_moves(const Position& pos, Mo
 		else
 			attacks = king_attacks(from);
 
-		Bitboard empty_squares = attacks & empty;
-		while (empty_squares)
-			list.add(Move(from, pop_lsb(empty_squares)));
+		if constexpr (gt == ALL) {
+			Bitboard empty_squares = attacks & empty;
+			while (empty_squares)
+				list.add(Move(from, pop_lsb(empty_squares)));
+		}
 
 		Bitboard enemy = attacks & enemies;
 		while (enemy)
@@ -161,14 +173,15 @@ template <Color Us> static void generate_castling_moves(const Position& pos, Mov
 		list.add(Move(from, OOO_to, QUEEN_CASTLE));
 }
 
-template <Color Us, GenType gt> void generate_all(const Position& pos, MoveList& list) {
-	generate_pawn_moves<Us>(pos, list);
-	generate_piece_moves<KNIGHT>(pos, list, Us);
-	generate_piece_moves<BISHOP>(pos, list, Us);
-	generate_piece_moves<ROOK>(pos, list, Us);
-	generate_piece_moves<QUEEN>(pos, list, Us);
-	generate_piece_moves<KING>(pos, list, Us);
-	generate_castling_moves<Us>(pos, list);
+template <Color Us, GenType gt> static void generate_all(const Position& pos, MoveList& list) {
+	generate_pawn_moves<Us, gt>(pos, list);
+	generate_piece_moves<KNIGHT, gt>(pos, list, Us);
+	generate_piece_moves<BISHOP, gt>(pos, list, Us);
+	generate_piece_moves<ROOK, gt>(pos, list, Us);
+	generate_piece_moves<QUEEN, gt>(pos, list, Us);
+	generate_piece_moves<KING, gt>(pos, list, Us);
+	if constexpr (gt == ALL)
+		generate_castling_moves<Us>(pos, list);
 }
 
 void generate_moves(const Position& pos, MoveList& list) {
@@ -178,13 +191,30 @@ void generate_moves(const Position& pos, MoveList& list) {
 		generate_all<BLACK, ALL>(pos, list);
 }
 
-void generate_legal_moves(Position& pos, MoveList& list) {
-	MoveList moves;
-	generate_moves(pos, moves);
-	for (Move& move : moves) {
+void generate_captures(const Position& pos, MoveList& list) {
+	if (pos.side_to_move() == WHITE)
+		generate_all<WHITE, CAPTURES>(pos, list);
+	else
+		generate_all<BLACK, CAPTURES>(pos, list);
+}
+
+static void keep_legal(Position& pos, const MoveList& pseudo, MoveList& list) {
+	for (const Move& move : pseudo) {
 		pos.make_move(move);
 		if (!pos.king_left_in_check())
 			list.add(move);
 		pos.unmake_move(move);
 	}
+}
+
+void generate_legal_moves(Position& pos, MoveList& list) {
+	MoveList pseudo;
+	generate_moves(pos, pseudo);
+	keep_legal(pos, pseudo, list);
+}
+
+void generate_legal_captures(Position& pos, MoveList& list) {
+	MoveList pseudo;
+	generate_captures(pos, pseudo);
+	keep_legal(pos, pseudo, list);
 }
