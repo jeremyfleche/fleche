@@ -32,9 +32,42 @@ static void pick_move(MoveList& moves, int scores[], int i) {
 	std::swap(scores[i], scores[best]);
 }
 
-static int alpha_beta(Position& pos, int depth, int ply, int alpha, int beta) {
+static int quiescence(Position& pos, int alpha, int beta) {
 	++nodes;
 
+	int best = evaluate(pos);
+	if (best >= beta)
+		return best;
+	if (best > alpha)
+		alpha = best;
+
+	MoveList moves;
+	generate_legal_captures(pos, moves);
+
+	int scores[256];
+	score_moves(pos, moves, scores);
+
+	for (int i = 0; i < moves.size; ++i) {
+		pick_move(moves, scores, i);
+		Move move = moves.moves[i];
+
+		pos.make_move(move);
+		int score = -quiescence(pos, -beta, -alpha);
+		pos.unmake_move(move);
+
+		if (score > best) {
+			best = score;
+			if (score > alpha)
+				alpha = score;
+			if (score >= beta)
+				break;
+		}
+	}
+
+	return best;
+}
+
+static int alpha_beta(Position& pos, int depth, int ply, int alpha, int beta) {
 	int best = -INF;
 
 	MoveList moves;
@@ -43,8 +76,9 @@ static int alpha_beta(Position& pos, int depth, int ply, int alpha, int beta) {
 		return pos.in_check() ? -MATE + ply : 0;
 
 	if (depth == 0)
-		return evaluate(pos);
+		return quiescence(pos, alpha, beta);
 
+	++nodes;
 	int scores[256];
 	score_moves(pos, moves, scores);
 
