@@ -74,7 +74,7 @@ void uci_loop() {
 		std::istringstream iss(line);
 		iss >> command;
 		if (command == "uci")
-			std::cout << "id name Fleche 0.0" << "\n" << "id author Jérémy Flèche" << "\n" << "uciok" << "\n";
+			std::cout << "id name Fleche 0.1" << "\n" << "id author Jérémy Flèche" << "\n" << "uciok" << "\n";
 		else if (command == "isready")
 			std::cout << "readyok\n";
 		else if (command == "ucinewgame")
