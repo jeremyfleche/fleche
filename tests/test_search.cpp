@@ -12,6 +12,7 @@ static Move search_fen(Position& pos, const char* fen) {
 	std::string error;
 	CHECK(pos.set_fen(fen, &error), std::string(fen) + " -> " + error);
 	SearchLimits limits;
+	limits.depth = 3;
 	limits.silent = true;
 	return search(pos, limits);
 }
