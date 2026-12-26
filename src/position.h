@@ -4,6 +4,7 @@
 #include "move.h"
 #include "types.h"
 #include "zobrist.h"
+#include <algorithm>
 #include <array>
 #include <cassert>
 #include <cstring>
@@ -91,6 +92,16 @@ class Position {
 	inline bool king_left_in_check() {
 		const Color mover = Color(side_to_move_ ^ 1);
 		return is_square_attacked(king_square(mover), side_to_move_);
+	}
+
+	bool is_draw() const {
+		if (halfmove_ >= 100)
+			return true; // 50-move rule
+		const int limit = std::min(ply_, static_cast<int>(halfmove_));
+		for (int i = 4; i <= limit; i += 2)
+			if (history_[ply_ - i].hash == hash_)
+				return true; // repetition
+		return false;
 	}
 
   private:

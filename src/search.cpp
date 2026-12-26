@@ -88,6 +88,8 @@ static int alpha_beta(Position& pos, int depth, int ply, int alpha, int beta) {
 	generate_legal_moves(pos, moves);
 	if (moves.size == 0)
 		return pos.in_check() ? -MATE + ply : 0;
+	if (pos.is_draw())
+		return 0;
 
 	if (depth == 0)
 		return quiescence(pos, alpha, beta);
