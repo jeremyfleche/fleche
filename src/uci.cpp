@@ -55,6 +55,8 @@ void handle_go(Position& pos, std::istringstream& iss) {
 			iss >> sl.movestogo;
 		else if (token == "depth")
 			iss >> sl.depth;
+		else if (token == "movetime")
+			iss >> sl.movetime;
 		else
 			continue;
 	}

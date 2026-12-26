@@ -2,10 +2,15 @@
 #include "eval.h"
 #include "movegen.h"
 #include <algorithm>
+#include <chrono>
 #include <iostream>
 
 static uint64_t nodes;
-static constexpr int DEFAULT_DEPTH = 6;
+static std::chrono::steady_clock::time_point deadline;
+static bool time_limited;
+static bool stopped;
+static constexpr int DEFAULT_DEPTH = 6; // no clock, no depth
+static constexpr int MAX_DEPTH = 64;    // the clock stops the search
 
 static int score_move(const Position& pos, Move move) {
 	if (move.flags() == EN_PASSANT)
@@ -33,8 +38,14 @@ static void pick_move(MoveList& moves, int scores[], int i) {
 	std::swap(scores[i], scores[best]);
 }
 
+static void check_time() {
+	if (time_limited && (nodes & 2047) == 0 && std::chrono::steady_clock::now() >= deadline)
+		stopped = true;
+}
+
 static int quiescence(Position& pos, int alpha, int beta) {
 	++nodes;
+	check_time();
 
 	int best = evaluate(pos);
 	if (best >= beta)
@@ -55,6 +66,8 @@ static int quiescence(Position& pos, int alpha, int beta) {
 		pos.make_move(move);
 		int score = -quiescence(pos, -beta, -alpha);
 		pos.unmake_move(move);
+		if (stopped)
+			return 0;
 
 		if (score > best) {
 			best = score;
@@ -80,6 +93,7 @@ static int alpha_beta(Position& pos, int depth, int ply, int alpha, int beta) {
 		return quiescence(pos, alpha, beta);
 
 	++nodes;
+	check_time();
 	int scores[256];
 	score_moves(pos, moves, scores);
 
@@ -90,6 +104,8 @@ static int alpha_beta(Position& pos, int depth, int ply, int alpha, int beta) {
 		pos.make_move(move);
 		int score = -alpha_beta(pos, depth - 1, ply + 1, -beta, -alpha);
 		pos.unmake_move(move);
+		if (stopped)
+			return 0;
 
 		if (score > best) {
 			best = score;
@@ -124,6 +140,8 @@ static int search_root(Position& pos, int depth, Move& best) {
 		pos.make_move(move);
 		int score = -alpha_beta(pos, depth - 1, 1, -INF, -alpha);
 		pos.unmake_move(move);
+		if (stopped)
+			return 0;
 
 		if (score > alpha) {
 			alpha = score;
@@ -136,7 +154,25 @@ static int search_root(Position& pos, int depth, Move& best) {
 }
 
 Move search(Position& pos, const SearchLimits& limits) {
+
 	nodes = 0;
+	stopped = false;
+	time_limited = false;
+
+	// Determine time budget in milliseconds for this search
+	int time_budget = 0;
+	Color side = pos.side_to_move();
+	if (limits.movetime > 0) {
+		time_budget = limits.movetime;
+		time_limited = true;
+	} else if (limits.time[side] > 0) {
+		time_budget = limits.time[side] / 20 + limits.inc[side] / 2;
+		time_budget = std::min(time_budget, limits.time[side] - 50);
+		time_budget = std::max(time_budget, 1);
+		time_limited = true;
+	}
+
+	deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(time_budget);
 
 	MoveList moves;
 	generate_legal_moves(pos, moves);
@@ -144,11 +180,17 @@ Move search(Position& pos, const SearchLimits& limits) {
 	if (moves.size == 0)
 		return Move();
 
-	int max_depth = limits.depth > 0 ? limits.depth : DEFAULT_DEPTH;
+	int max_depth = DEFAULT_DEPTH;
+	if (limits.depth > 0)
+		max_depth = limits.depth;
+	else if (time_limited)
+		max_depth = MAX_DEPTH;
 
-	Move best;
+	Move best = moves.moves[0];
 	for (int d = 1; d <= max_depth; ++d) {
 		int score = search_root(pos, d, best);
+		if (stopped)
+			break;
 
 		if (!limits.silent)
 			std::cout << "info depth " << d << " score cp " << score << " nodes " << nodes << std::endl;
