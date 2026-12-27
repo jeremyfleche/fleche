@@ -1,6 +1,7 @@
 #include "search.h"
 #include "eval.h"
 #include "movegen.h"
+#include "tt.h"
 #include <algorithm>
 #include <chrono>
 #include <iostream>
@@ -99,6 +100,13 @@ static int alpha_beta(Position& pos, int depth, int ply, int alpha, int beta) {
 	int scores[256];
 	score_moves(pos, moves, scores);
 
+	const TTEntry* entry = tt_probe(pos.hash());
+	if (entry != nullptr)
+		for (int i = 0; i < moves.size; ++i)
+			if (moves.moves[i] == entry->move)
+				scores[i] = INF;
+
+	Move best_move;
 	for (int i = 0; i < moves.size; ++i) {
 		pick_move(moves, scores, i);
 		Move move = moves.moves[i];
@@ -111,12 +119,17 @@ static int alpha_beta(Position& pos, int depth, int ply, int alpha, int beta) {
 
 		if (score > best) {
 			best = score;
-			if (score > alpha)
+			if (score > alpha) {
 				alpha = score;
+				best_move = move;
+			}
 			if (score >= beta)
 				break;
 		}
 	}
+
+	if (!(best_move == Move()))
+		tt_store(pos.hash(), best, depth, BOUND_NONE, best_move);
 
 	return best;
 }

@@ -1,6 +1,7 @@
 #include "uci.h"
 #include "movegen.h"
 #include "search.h"
+#include "tt.h"
 #include <iostream>
 
 static const char* START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
@@ -77,9 +78,10 @@ void uci_loop() {
 			std::cout << "id name Fleche 0.1" << "\n" << "id author Jérémy Flèche" << "\n" << "uciok" << "\n";
 		else if (command == "isready")
 			std::cout << "readyok\n";
-		else if (command == "ucinewgame")
+		else if (command == "ucinewgame") {
 			pos.set_fen(START_FEN);
-		else if (command == "position")
+			tt_clear();
+		} else if (command == "position")
 			handle_position(pos, iss);
 		else if (command == "go")
 			handle_go(pos, iss);
