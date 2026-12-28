@@ -82,8 +82,25 @@ static int quiescence(Position& pos, int alpha, int beta) {
 	return best;
 }
 
+static int score_to_tt(int score, int ply) {
+	if (score > MATE - 256)
+		return score + ply;
+	if (score < -MATE + 256)
+		return score - ply;
+	return score;
+}
+
+static int score_from_tt(int score, int ply) {
+	if (score > MATE - 256)
+		return score - ply;
+	if (score < -MATE + 256)
+		return score + ply;
+	return score;
+}
+
 static int alpha_beta(Position& pos, int depth, int ply, int alpha, int beta) {
 	int best = -INF;
+	const int alpha_orig = alpha;
 
 	MoveList moves;
 	generate_legal_moves(pos, moves);
@@ -97,10 +114,17 @@ static int alpha_beta(Position& pos, int depth, int ply, int alpha, int beta) {
 
 	++nodes;
 	check_time();
+	const TTEntry* entry = tt_probe(pos.hash());
+	if (entry != nullptr && entry->depth >= depth) {
+		int score = score_from_tt(entry->score, ply);
+		if ((entry->bound == BOUND_EXACT) || (entry->bound == BOUND_LOWER && score >= beta) ||
+		    (entry->bound == BOUND_UPPER && score <= alpha))
+			return score;
+	}
+
 	int scores[256];
 	score_moves(pos, moves, scores);
 
-	const TTEntry* entry = tt_probe(pos.hash());
 	if (entry != nullptr)
 		for (int i = 0; i < moves.size; ++i)
 			if (moves.moves[i] == entry->move)
@@ -128,8 +152,8 @@ static int alpha_beta(Position& pos, int depth, int ply, int alpha, int beta) {
 		}
 	}
 
-	if (!(best_move == Move()))
-		tt_store(pos.hash(), best, depth, BOUND_NONE, best_move);
+	Bound bound = best <= alpha_orig ? BOUND_UPPER : best >= beta ? BOUND_LOWER : BOUND_EXACT;
+	tt_store(pos.hash(), score_to_tt(best, ply), depth, bound, best_move);
 
 	return best;
 }
