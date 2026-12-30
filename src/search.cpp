@@ -98,7 +98,7 @@ static int score_from_tt(int score, int ply) {
 	return score;
 }
 
-static int alpha_beta(Position& pos, int depth, int ply, int alpha, int beta) {
+static int alpha_beta(Position& pos, int depth, int ply, int alpha, int beta, bool allow_null = true) {
 	int best = -INF;
 	const int alpha_orig = alpha;
 
@@ -115,6 +115,8 @@ static int alpha_beta(Position& pos, int depth, int ply, int alpha, int beta) {
 	++nodes;
 	check_time();
 	const TTEntry* entry = tt_probe(pos.hash());
+	const Move tt_move = entry != nullptr ? entry->move : Move();
+
 	if (entry != nullptr && entry->depth >= depth) {
 		int score = score_from_tt(entry->score, ply);
 		if ((entry->bound == BOUND_EXACT) || (entry->bound == BOUND_LOWER && score >= beta) ||
@@ -122,13 +124,25 @@ static int alpha_beta(Position& pos, int depth, int ply, int alpha, int beta) {
 			return score;
 	}
 
+	if (allow_null && depth >= 3 && beta < MATE - 256 && pos.has_pieces(pos.side_to_move()) && !pos.in_check() &&
+	    evaluate(pos) >= beta) {
+
+		pos.make_null_move();
+		const int score = -alpha_beta(pos, depth - 3, ply + 1, -beta, -beta + 1, false);
+		pos.unmake_null_move();
+
+		if (stopped)
+			return 0;
+		if (score >= beta)
+			return beta;
+	}
+
 	int scores[256];
 	score_moves(pos, moves, scores);
 
-	if (entry != nullptr)
-		for (int i = 0; i < moves.size; ++i)
-			if (moves.moves[i] == entry->move)
-				scores[i] = INF;
+	for (int i = 0; i < moves.size; ++i)
+		if (moves.moves[i] == tt_move)
+			scores[i] = INF;
 
 	Move best_move;
 	for (int i = 0; i < moves.size; ++i) {

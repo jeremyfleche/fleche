@@ -112,3 +112,28 @@ void Position::unmake_move(Move move) {
 
 	assert(is_consistent());
 }
+
+void Position::make_null_move() {
+	StateInfo& st = history_[ply_++];
+	st.castling = castling_;
+	st.ep_square = ep_square_;
+	st.halfmove = halfmove_;
+	st.captured = EMPTY;
+	st.hash = hash_;
+
+	if (ep_square_ != NO_SQUARE)
+		hash_ ^= ZOBRIST.ep[ep_square_ % 8];
+	ep_square_ = NO_SQUARE;
+
+	halfmove_ = 0;
+	side_to_move_ = Color(side_to_move_ ^ 1);
+	hash_ ^= ZOBRIST.side;
+}
+
+void Position::unmake_null_move() {
+	const StateInfo& st = history_[--ply_];
+	side_to_move_ = Color(side_to_move_ ^ 1);
+	ep_square_ = st.ep_square;
+	halfmove_ = st.halfmove;
+	hash_ = st.hash;
+}

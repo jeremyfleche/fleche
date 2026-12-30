@@ -1,4 +1,3 @@
-
 #pragma once
 
 #include "move.h"
@@ -103,6 +102,11 @@ class Position {
 				return true; // repetition
 		return false;
 	}
+
+	void make_null_move();
+	void unmake_null_move();
+
+	bool has_pieces(Color c) const { return (colors(c) & ~(pieces(PAWN) | pieces(KING))) != 0; }
 
   private:
 	Bitboard pieces_[6] = {};
